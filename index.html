@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hero Vired SalesOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0f172a; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+
+#deck { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 56px 80px;
+  opacity: 0; transform: translateY(36px);
+  transition: opacity .45s cubic-bezier(.4,0,.2,1), transform .45s cubic-bezier(.4,0,.2,1);
+  pointer-events: none;
+}
+.slide.active { opacity: 1; transform: translateY(0); pointer-events: all; }
+
+.slide-white { background: #ffffff; }
+.slide-light { background: #f8fafc; }
+.slide-navy  { background: #0f172a; }
+
+/* ── DOTS ── */
+#dots {
+  position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 9px; z-index: 100;
+}
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(148,163,184,.3); cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.dot.active { transform: scale(1.5); }
+#dots.light .dot { background: rgba(148,163,184,.4); }
+#dots.light .dot.active { background: #1e40af; }
+#dots.dark  .dot { background: rgba(255,255,255,.2); }
+#dots.dark  .dot.active { background: white; }
+
+/* ── ARROWS + COUNTER ── */
+#arrows { position: fixed; bottom: 26px; right: 36px; display: flex; gap: 8px; z-index: 100; }
+.arr {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1.5px solid rgba(148,163,184,.25);
+  background: rgba(255,255,255,.06); backdrop-filter: blur(8px);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: #94a3b8; font-size: 15px; transition: all .15s;
+}
+.arr:hover { background: rgba(255,255,255,.14); color: white; border-color: rgba(255,255,255,.35); }
+.arr:disabled { opacity: .2; cursor: default; }
+#counter { position: fixed; bottom: 34px; left: 36px; font-size: 11px; font-weight: 600; letter-spacing: 1px; color: rgba(148,163,184,.45); z-index: 100; }
+
+/* ═══════════ SHARED CONTENT STYLES ═══════════ */
+.eyebrow {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.5px;
+  margin-bottom: 12px;
+}
+.slide-white .eyebrow, .slide-light .eyebrow { color: #1e40af; }
+.slide-navy .eyebrow { color: #60a5fa; }
+
+h1, h2 { letter-spacing: -1.5px; line-height: 1.1; }
+
+.sub {
+  font-size: 17px; font-weight: 400; line-height: 1.65;
+  max-width: 600px; text-align: center; margin-top: 14px;
+}
+.slide-white .sub, .slide-light .sub { color: #64748b; }
+.slide-navy .sub { color: #94a3b8; }
+
+/* ═══════════ SLIDE 1 — COVER ═══════════ */
+#s1 { text-align: center; }
+.hv-mark {
+  width: 52px; height: 52px; background: #1e40af; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 18px; font-weight: 800; letter-spacing: -0.5px;
+  margin: 0 auto 32px;
+}
+#s1 h1 { font-size: 76px; font-weight: 800; color: #0f172a; }
+#s1 h1 em { color: #1e40af; font-style: normal; }
+#s1 .tagline { font-size: 20px; color: #64748b; margin-top: 16px; margin-bottom: 44px; }
+.cover-chips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.chip {
+  font-size: 12px; font-weight: 500; padding: 6px 16px;
+  border-radius: 20px; background: #f1f5f9; color: #475569;
+  border: 1px solid #e2e8f0;
+}
+#s1 .hint { font-size: 12px; color: #94a3b8; margin-top: 52px; display: flex; align-items: center; gap: 6px; }
+
+/* ═══════════ SLIDE 2 — THE PROBLEM ═══════════ */
+#s2 { text-align: center; }
+#s2 h2 { font-size: 40px; font-weight: 800; color: #0f172a; max-width: 640px; }
+.prob-row { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin-top: 32px; width: 100%; max-width: 920px; }
+.prob-stat { font-size: 38px; font-weight: 800; color: #dc2626; letter-spacing: -1.5px; line-height: 1; margin-bottom: 6px; }
+.prob-stat em { font-style: normal; }
+.prob {
+  background: white; border: 1px solid #e2e8f0; border-radius: 12px;
+  padding: 26px 22px; text-align: left;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.prob-n { font-size: 11px; font-weight: 700; color: #1e40af; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.prob h3 { font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.45; margin-bottom: 9px; }
+.prob p { font-size: 12px; color: #64748b; line-height: 1.6; }
+.prob-fix { margin-top: 14px; font-size: 11px; font-weight: 600; color: #1e40af; display: flex; align-items: center; gap: 5px; }
+.prob-fix::before { content: '→'; }
+
+/* ═══════════ SLIDE 3 — ECOSYSTEM ═══════════ */
+#s3 { text-align: center; }
+#s3 h2 { font-size: 42px; font-weight: 800; color: white; max-width: 680px; }
+#s3 h2 em { color: #60a5fa; font-style: normal; }
+.eco-grid {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 16px; margin-top: 44px; max-width: 1040px; width: 100%;
+}
+.eco-card {
+  border: 1px solid #1e293b; border-radius: 12px;
+  padding: 24px 18px; text-align: left; background: #0d1624;
+  transition: border-color .2s;
+}
+.eco-card:hover { border-color: #334155; }
+.eco-num { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #60a5fa; margin-bottom: 10px; }
+.eco-card h3 { font-size: 15px; font-weight: 700; color: white; margin-bottom: 8px; line-height: 1.3; }
+.eco-card p { font-size: 12px; color: #64748b; line-height: 1.55; }
+.eco-arrow {
+  display: flex; align-items: center; justify-content: center;
+  color: #334155; font-size: 20px; align-self: center;
+}
+
+/* ═══════════ SLIDES 4-7 — TOOL DEEP DIVES ═══════════ */
+.tool-slide { text-align: left; align-items: flex-start; }
+.tool-slide-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; width: 100%; max-width: 1080px; }
+.tool-left {}
+.tool-left .eyebrow { margin-bottom: 10px; }
+.tool-left h2 { font-size: 42px; font-weight: 800; color: #0f172a; max-width: 440px; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 14px; }
+.tool-left .tl-desc { font-size: 15px; color: #64748b; line-height: 1.7; max-width: 440px; margin-bottom: 24px; }
+.stat-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+.stat-box { text-align: center; }
+.stat-val { font-size: 34px; font-weight: 800; color: #1e40af; letter-spacing: -1px; line-height: 1; }
+.stat-val em { font-style: normal; }
+.stat-lbl { font-size: 11px; color: #94a3b8; margin-top: 4px; font-weight: 500; }
+.divider { width: 40px; height: 3px; background: #1e40af; border-radius: 2px; margin-bottom: 20px; }
+.tool-launch {
+  display: inline-flex; align-items: center; gap: 7px;
+  margin-top: 4px;
+  padding: 9px 18px; border-radius: 7px;
+  background: #1e40af; color: white;
+  font-size: 13px; font-weight: 600; text-decoration: none;
+  letter-spacing: 0.1px;
+  transition: background .15s;
+}
+.tool-launch:hover { background: #1d4ed8; }
+.tool-launch svg { flex-shrink: 0; }
+.tool-slide.on-navy .tool-launch { background: #2563eb; }
+.tool-slide.on-navy .tool-launch:hover { background: #3b82f6; }
+
+/* ── TRIGGER CALL BUTTON ── */
+.trigger-call-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 4px;
+  padding: 10px 20px; border-radius: 7px;
+  background: #16a34a; color: white;
+  font-size: 13px; font-weight: 600; text-decoration: none;
+  border: none; cursor: pointer; font-family: inherit;
+  letter-spacing: 0.1px; position: relative; overflow: hidden;
+  transition: background .15s;
+}
+.trigger-call-btn:hover { background: #15803d; }
+.trigger-call-btn .btn-ping {
+  width: 8px; height: 8px; border-radius: 50%; background: #86efac; flex-shrink: 0;
+  animation: ping 1.4s ease-in-out infinite;
+}
+@keyframes ping {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.4); }
+}
+
+/* ── CALL MODAL ── */
+#call-modal {
+  display: none; position: fixed; inset: 0; z-index: 999;
+  background: rgba(15,23,42,.7); backdrop-filter: blur(6px);
+  align-items: center; justify-content: center;
+}
+#call-modal.open { display: flex; }
+.modal-box {
+  background: white; border-radius: 16px; padding: 36px 32px;
+  width: 100%; max-width: 400px; box-shadow: 0 24px 60px rgba(0,0,0,.25);
+  animation: modal-in .2s cubic-bezier(.4,0,.2,1);
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(.95) translateY(8px); }
+  to   { opacity: 1; transform: scale(1)   translateY(0); }
+}
+.modal-box h3 { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 4px; letter-spacing: -.3px; }
+.modal-box .modal-sub { font-size: 13px; color: #64748b; margin-bottom: 24px; }
+.modal-field { margin-bottom: 16px; }
+.modal-field label { display: block; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.modal-field input {
+  width: 100%; padding: 10px 14px; border-radius: 8px;
+  border: 1.5px solid #e2e8f0; font-size: 14px; font-family: inherit;
+  color: #0f172a; outline: none; transition: border-color .15s;
+}
+.modal-field input:focus { border-color: #1e40af; }
+.modal-field input::placeholder { color: #94a3b8; }
+.modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+.modal-submit {
+  flex: 1; padding: 11px; border-radius: 8px;
+  background: #16a34a; color: white; font-size: 14px; font-weight: 700;
+  border: none; cursor: pointer; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background .15s;
+}
+.modal-submit:hover:not(:disabled) { background: #15803d; }
+.modal-submit:disabled { opacity: .6; cursor: not-allowed; }
+.modal-cancel {
+  padding: 11px 18px; border-radius: 8px; background: #f1f5f9;
+  color: #64748b; font-size: 14px; font-weight: 600;
+  border: none; cursor: pointer; font-family: inherit;
+  transition: background .15s;
+}
+.modal-cancel:hover { background: #e2e8f0; }
+.modal-status { margin-top: 16px; padding: 12px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; display: none; }
+.modal-status.success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; display: block; }
+.modal-status.error   { background: #fff1f2; color: #dc2626; border: 1px solid #fecdd3; display: block; }
+.modal-status.loading { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; display: block; }
+
+.tool-right { display: flex; flex-direction: column; gap: 12px; }
+.feat {
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+  padding: 16px 18px; display: flex; align-items: flex-start; gap: 12px;
+}
+.feat-icon {
+  width: 28px; height: 28px; border-radius: 6px; background: #f1f5f9;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #1e40af; flex-shrink: 0;
+  border: 1px solid #e2e8f0; letter-spacing: 0.3px; margin-top: 2px;
+}
+.feat-body {}
+.feat-body strong { font-size: 13px; font-weight: 700; color: #0f172a; display: block; margin-bottom: 3px; }
+.feat-body span { font-size: 12px; color: #64748b; line-height: 1.5; }
+
+/* navy variant for tool slides */
+.tool-slide.on-navy .tool-left h2 { color: white; }
+.tool-slide.on-navy .tool-left .tl-desc { color: #94a3b8; }
+.tool-slide.on-navy .stat-val { color: #60a5fa; }
+.tool-slide.on-navy .feat { background: #0d1624; border-color: #1e293b; }
+.tool-slide.on-navy .feat-icon { background: rgba(96,165,250,.08); border-color: #1e293b; color: #60a5fa; }
+.tool-slide.on-navy .feat-body strong { color: white; }
+.tool-slide.on-navy .feat-body span { color: #64748b; }
+
+/* flow icon hidden — replaced by step number in h4 */
+.flow-icon { display: none; }
+
+/* ═══════════ SLIDE 8 — IMPACT ═══════════ */
+#s8 { text-align: center; }
+#s8 h2 { font-size: 40px; font-weight: 800; color: white; margin-bottom: 48px; }
+#s8 h2 em { color: #60a5fa; font-style: normal; }
+.imp-grid {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 2px; background: #1e293b; border-radius: 14px; overflow: hidden;
+  width: 100%; max-width: 960px; margin-bottom: 40px;
+}
+.imp-box { background: #0f172a; padding: 36px 16px; }
+.imp-val { font-size: 50px; font-weight: 800; color: white; letter-spacing: -2px; line-height: 1; }
+.imp-val em { color: #60a5fa; font-style: normal; }
+.imp-lbl { font-size: 12px; color: #64748b; margin-top: 9px; line-height: 1.45; font-weight: 500; }
+.imp-src { font-size: 10px; color: #334155; margin-top: 4px; }
+.scale-row { display: flex; gap: 0; border-top: 1px solid #1e293b; max-width: 960px; width: 100%; }
+.sc { flex: 1; padding: 20px 14px; border-right: 1px solid #1e293b; text-align: center; }
+.sc:last-child { border-right: none; }
+.sc-n { font-size: 24px; font-weight: 700; color: #e2e8f0; letter-spacing: -0.5px; }
+.sc-n em { color: #60a5fa; font-style: normal; }
+.sc-l { font-size: 11px; color: #475569; margin-top: 4px; font-weight: 500; }
+
+/* ═══════════ SLIDE 9 — HOW IT CONNECTS ═══════════ */
+#s9 { text-align: center; }
+#s9 h2 { font-size: 40px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+#s9 > .sub { margin-bottom: 40px; }
+.flow-row {
+  display: flex; align-items: center; gap: 0;
+  max-width: 1020px; width: 100%;
+}
+.flow-step {
+  flex: 1; background: white; border: 1px solid #e2e8f0;
+  border-radius: 12px; padding: 22px 18px; text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.flow-arrow { color: #bfdbfe; font-size: 20px; padding: 0 8px; flex-shrink: 0; }
+.flow-icon { font-size: 24px; margin-bottom: 10px; }
+.flow-step h4 { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+.flow-step p { font-size: 11px; color: #64748b; line-height: 1.5; }
+.flow-tag { font-size: 10px; font-weight: 600; color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe; padding: 3px 9px; border-radius: 20px; display: inline-block; margin-top: 10px; }
+
+/* ═══════════ SLIDE 10 — CTA ═══════════ */
+#s10 { text-align: center; }
+#s10 h2 { font-size: 58px; font-weight: 800; color: white; letter-spacing: -2px; line-height: 1.1; margin-bottom: 18px; }
+#s10 h2 em { color: #60a5fa; font-style: normal; }
+#s10 .sub { margin-bottom: 44px; }
+.contact-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.contact-box {
+  background: #1e293b; border: 1px solid #334155;
+  border-radius: 12px; padding: 20px 28px; min-width: 210px; text-align: left;
+}
+.c-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #64748b; margin-bottom: 7px; }
+.c-val { font-size: 14px; font-weight: 600; color: white; }
+.c-val a { color: #60a5fa; text-decoration: none; }
+#s10 .foot { font-size: 12px; color: #334155; margin-top: 36px; }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ══════ S1: COVER ══════ -->
+<div class="slide slide-white active" id="s1">
+  <div class="hv-mark">HV</div>
+  <div class="eyebrow">Hero Vired · SalesTech</div>
+  <h1>Sales<em>OS</em></h1>
+  <div class="tagline">The AI Sales Operating System — built in-house, proven at scale.</div>
+  <div class="cover-chips">
+    <span class="chip">HV AI Bot</span>
+    <span class="chip">SuperConnect + HiPrLAP</span>
+    <span class="chip">InsightARC 2.0</span>
+    <span class="chip">FulCRM</span>
+  </div>
+  <div class="hint">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    Arrow keys or click → to navigate
+  </div>
+</div>
+
+<!-- ══════ S2: THE PROBLEM ══════ -->
+<div class="slide slide-light" id="s2">
+  <div class="eyebrow">Why SalesOS</div>
+  <h2 style="font-size:36px;font-weight:800;color:#0f172a;text-align:center;letter-spacing:-1px;max-width:640px;">Every inside sales team bleeds revenue at the same four points.</h2>
+  <div class="prob-row">
+    <div class="prob">
+      <div class="prob-stat">9<em>×</em></div>
+      <div class="prob-n">01 — Speed to Lead</div>
+      <h3>"Leads called within 5 minutes are 9× more likely to convert. Most teams respond in 42 hours."</h3>
+      <p>Every hour of delay collapses conversion probability. Manual calling can't compete with instant AI outreach at any hour.</p>
+      <div class="prob-fix">HV AI Bot calls in seconds — 24/7, no weekends</div>
+    </div>
+    <div class="prob">
+      <div class="prob-stat">62<em>%</em></div>
+      <div class="prob-n">02 — Wasted Calling Time</div>
+      <h3>"62% of rep calling time is spent on leads that were never going to convert."</h3>
+      <p>Without AI prioritisation, every rep calls the list in the same order. High-intent leads go cold while low-intent leads get all the attention.</p>
+      <div class="prob-fix">HiPrLAP + Dial-o-Matic surfaces only the right leads</div>
+    </div>
+    <div class="prob">
+      <div class="prob-stat">&lt;5<em>%</em></div>
+      <div class="prob-n">03 — Call Blindness</div>
+      <h3>"Managers review fewer than 5% of sales calls. Coaching is guesswork — conversion leaks compound silently."</h3>
+      <p>What objections are killing deals? Which reps need help? Nobody knows until it shows up in the numbers — months too late.</p>
+      <div class="prob-fix">InsightARC analyses 100% of calls, in real time</div>
+    </div>
+    <div class="prob">
+      <div class="prob-stat">30<em>%</em></div>
+      <div class="prob-n">04 — CRM Friction</div>
+      <h3>"Reps spend 30% of their day on manual CRM updates — not selling. Data is stale before anyone reads it."</h3>
+      <p>Manual logging kills rep productivity, leaves pipeline data unreliable, and gives managers nothing actionable to act on.</p>
+      <div class="prob-fix">FulCRM + SuperConnect automates the entire data layer</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S3: ECOSYSTEM OVERVIEW ══════ -->
+<div class="slide slide-navy" id="s3">
+  <div class="eyebrow">The Stack</div>
+  <h2>Four tools. One connected system.</h2>
+  <div class="eco-grid">
+    <div class="eco-card">
+      <div class="eco-num">01 · Qualify</div>
+      <h3>HV AI Bot</h3>
+      <p>Conversational AI that calls, qualifies, and routes leads before a human ever does — 24/7, at scale.</p>
+    </div>
+    <div class="eco-card">
+      <div class="eco-num">02 · Engage</div>
+      <h3>SuperConnect + HiPrLAP</h3>
+      <p>All-in-one sales app — AI-ranked lead queues, real-time pitch assist, enriched lead profiles, one-click actions.</p>
+    </div>
+    <div class="eco-card">
+      <div class="eco-num">03 · Analyse</div>
+      <h3>InsightARC 2.0</h3>
+      <p>Real-time call intelligence on 100% of conversations — coaching alerts, microtraining, win/loss signals.</p>
+    </div>
+    <div class="eco-card">
+      <div class="eco-num">04 · Manage</div>
+      <h3>FulCRM</h3>
+      <p>Purpose-built CRM for high-velocity sales — opportunity distribution, workflow automation, full pipeline visibility.</p>
+    </div>
+  </div>
+  <p class="sub" style="margin-top:28px;font-size:14px;">Each tool works standalone. Together they form a compounding intelligence loop.</p>
+</div>
+
+<!-- ══════ S4: HV AI BOT ══════ -->
+<div class="slide slide-white tool-slide" id="s4">
+  <div class="tool-slide-inner">
+    <div class="tool-left">
+      <div class="eyebrow">Tool 01</div>
+      <h2>HV AI Bot</h2>
+      <div class="divider"></div>
+      <p class="tl-desc">In-house conversational AI built to qualify and engage leads at scale — replacing third-party bots with full control over latency, telephony, and intelligence.</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">2.6<em>×</em></div>
+          <div class="stat-lbl">Revenue uplift<br>vs manual calling</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">28<em>%</em></div>
+          <div class="stat-lbl">Lead qualification<br>rate at peak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">&lt;1<em>s</em></div>
+          <div class="stat-lbl">Response latency<br>(vs 3.17s prior)</div>
+        </div>
+      </div>
+      <button class="trigger-call-btn" onclick="openCallModal()">
+        <div class="btn-ping"></div>
+        Trigger a Live Demo Call
+      </button>
+    </div>
+    <div class="tool-right">
+      <div class="feat">
+        <div class="feat-icon">01</div>
+        <div class="feat-body">
+          <strong>HiPrLAP-Triggered Calling</strong>
+          <span>Bot fires automatically on highest-priority opportunities identified by HiPrLAP — ensuring the right leads are called first.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">02</div>
+        <div class="feat-body">
+          <strong>Memory + Persona Layer</strong>
+          <span>Stores each lead as a memory graph — persona, intent, concerns, price sensitivity — and adapts every conversation in real time.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">03</div>
+        <div class="feat-body">
+          <strong>InsightARC-Connected Learning</strong>
+          <span>Continuously learns from best-performing call structures and objection-handling techniques via live InsightARC data.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">04</div>
+        <div class="feat-body">
+          <strong>Seamless Counsellor Handoff</strong>
+          <span>Patches in a live counsellor to an ongoing bot call without the learner noticing — warm transfers, zero friction.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S5: SUPERCONNECT + HIPRLAP ══════ -->
+<div class="slide slide-light tool-slide" id="s5">
+  <div class="tool-slide-inner">
+    <div class="tool-left">
+      <div class="eyebrow">Tool 02</div>
+      <h2>SuperConnect<br>+ HiPrLAP</h2>
+      <div class="divider"></div>
+      <p class="tl-desc">Hero Vired's all-in-one sales engagement platform — designed to streamline follow-ups, surface the next best lead, and give every counsellor real-time AI intelligence during the call.</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">1.8<em>×</em></div>
+          <div class="stat-lbl">Conversion lift<br>with AI-ranked queues</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">100<em>%</em></div>
+          <div class="stat-lbl">Leads AI-scored<br>before rep calls</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">Zero</div>
+          <div class="stat-lbl">Manual lead<br>sorting needed</div>
+        </div>
+      </div>
+      <a class="tool-launch" href="https://superconnect-beta.web.app/" target="_blank">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Open SuperConnect
+      </a>
+    </div>
+    <div class="tool-right">
+      <div class="feat">
+        <div class="feat-icon">01</div>
+        <div class="feat-body">
+          <strong>Dial-o-Matic (HiPrLAP)</strong>
+          <span>AI-ranked lead queue — automatically surfaces the next best lead to call so reps never waste a minute deciding who's next.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">02</div>
+        <div class="feat-body">
+          <strong>AI Insights &amp; Lead Enrichment</strong>
+          <span>Evolving lead persona built from every interaction — motivation, decision readiness, concern points, recommended next move — surfaced before each call.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">03</div>
+        <div class="feat-body">
+          <strong>Lead View.ai</strong>
+          <span>Single-pane lead profile — InsightARC data, application status, CTAs, offer letters, payment links, EMI calculator, collateral share — all in one click.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">04</div>
+        <div class="feat-body">
+          <strong>Real-Time Pitch Assist</strong>
+          <span>AI recommends what to say next mid-call — objection handling, script suggestions, and personalised brochure sharing on the fly.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S6: INSIGHTARC 2.0 ══════ -->
+<div class="slide slide-navy tool-slide on-navy" id="s6">
+  <div class="tool-slide-inner">
+    <div class="tool-left">
+      <div class="eyebrow">Tool 03</div>
+      <h2>InsightARC 2.0</h2>
+      <div class="divider" style="background:#60a5fa;"></div>
+      <p class="tl-desc">Real-time call intelligence engine — processes 100% of conversations and delivers tailored insights to every tier of the sales organisation within minutes of call completion.</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">100<em>%</em></div>
+          <div class="stat-lbl">Calls scored for<br>conversion signals</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">&lt;5<em>m</em></div>
+          <div class="stat-lbl">At-risk lead alert<br>after call ends</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">4<em>×</em></div>
+          <div class="stat-lbl">More calls coached<br>vs manual review</div>
+        </div>
+      </div>
+      <a class="tool-launch" href="https://insight-arc.herovired.com/login" target="_blank">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Open InsightARC
+      </a>
+    </div>
+    <div class="tool-right">
+      <div class="feat">
+        <div class="feat-icon">01</div>
+        <div class="feat-body">
+          <strong>At-Risk Sales Monitor</strong>
+          <span>Flags high-interest leads where call quality score &lt;75 or fatal errors &gt;1 — triggers BDM escalation before the lead goes cold.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">02</div>
+        <div class="feat-body">
+          <strong>AI Microtraining Engine</strong>
+          <span>Auto-generates under 5-minute training videos targeting specific skill gaps from real calls — deployed directly to counsellors, adoption tracked.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">03</div>
+        <div class="feat-body">
+          <strong>Role-Specific Intelligence Flow</strong>
+          <span>Counsellors get post-call coaching; managers get prioritised coaching queues; quality team gets accuracy monitoring; leadership gets VLens KPI dashboards.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">04</div>
+        <div class="feat-body">
+          <strong>Continuous Learning Loop</strong>
+          <span>Best-performing call structures and objection-handling patterns are fed back into the AI Bot's knowledge base — the system improves with every call.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S7: FULCRM ══════ -->
+<div class="slide slide-white tool-slide" id="s7">
+  <div class="tool-slide-inner">
+    <div class="tool-left">
+      <div class="eyebrow">Tool 04</div>
+      <h2>FulCRM</h2>
+      <div class="divider"></div>
+      <p class="tl-desc">Purpose-built CRM for high-velocity inside sales teams — with three tailored interfaces for counsellors, managers, and operations, all running on a single unified data layer.</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">79<em>%</em></div>
+          <div class="stat-lbl">Faster call sync<br>22 min → 4.5 min</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">100<em>%</em></div>
+          <div class="stat-lbl">Pipeline visibility<br>no manual updates</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">3</div>
+          <div class="stat-lbl">Purpose-built<br>role interfaces</div>
+        </div>
+      </div>
+      <a class="tool-launch" href="https://crm.herovired.com/#/Login" target="_blank">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Open FulCRM
+      </a>
+    </div>
+    <div class="tool-right">
+      <div class="feat">
+        <div class="feat-icon">01</div>
+        <div class="feat-body">
+          <strong>Opportunity Distribution via HiPrLAP</strong>
+          <span>Operations teams distribute leads using the HiPrLAP priority model — bulk assignment, round-robin logic, and automated re-allocation based on stage and activity.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">02</div>
+        <div class="feat-body">
+          <strong>Workflow Builder</strong>
+          <span>No-code automation engine with conditional triggers — all prior CRM automations migrated and running natively, with full UI control for operations teams.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">03</div>
+        <div class="feat-body">
+          <strong>X-Core Manager Dashboard</strong>
+          <span>Custom frontend for managers — smart views, bulk update, team performance tracking, activity-based filters, and full audit trails.</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">04</div>
+        <div class="feat-body">
+          <strong>Enterprise-Grade Controls</strong>
+          <span>Number and email masking, role-based access control, co-owner logic, deduplication, and state-retained data export — built for compliance from day one.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S8: IMPACT ══════ -->
+<div class="slide slide-navy" id="s8">
+  <div class="eyebrow">Proven at Hero Vired</div>
+  <h2>Built in-house. <em>Running in production.</em></h2>
+  <div class="imp-grid">
+    <div class="imp-box">
+      <div class="imp-val">2.6<em>×</em></div>
+      <div class="imp-lbl">Revenue growth</div>
+      <div class="imp-src">AI Bot vs manual calling baseline</div>
+    </div>
+    <div class="imp-box">
+      <div class="imp-val">1.8<em>×</em></div>
+      <div class="imp-lbl">Lead-to-conversion improvement</div>
+      <div class="imp-src">AI-ranked queues + real-time assist</div>
+    </div>
+    <div class="imp-box">
+      <div class="imp-val">70<em>%</em></div>
+      <div class="imp-lbl">Call intelligence cost reduction</div>
+      <div class="imp-src">InsightARC vs prior solution</div>
+    </div>
+    <div class="imp-box">
+      <div class="imp-val">2<em>×</em></div>
+      <div class="imp-lbl">Deeper lead engagement</div>
+      <div class="imp-src">Conversations ≥3 min doubled in 60 days</div>
+    </div>
+  </div>
+  <div class="scale-row">
+    <div class="sc"><div class="sc-n">10<em>L+</em></div><div class="sc-l">Outbound dials processed</div></div>
+    <div class="sc"><div class="sc-n">100<em>%</em></div><div class="sc-l">Call coverage via InsightARC</div></div>
+    <div class="sc"><div class="sc-n">8<em>+</em></div><div class="sc-l">Bot lines running 24/7</div></div>
+    <div class="sc"><div class="sc-n">&lt;7<em> days</em></div><div class="sc-l">Average setup time</div></div>
+  </div>
+</div>
+
+<!-- ══════ S9: HOW IT CONNECTS ══════ -->
+<div class="slide slide-light" id="s9">
+  <div class="eyebrow">The Intelligence Loop</div>
+  <h2 style="font-size:38px;font-weight:800;color:#0f172a;text-align:center;letter-spacing:-1px;">The four tools compound each other.</h2>
+  <p class="sub">Each tool makes the others smarter. Data flows in a closed loop — every call improves the next one.</p>
+  <div class="flow-row">
+    <div class="flow-step">
+      <h4>01 &nbsp;·&nbsp; HiPrLAP ranks leads</h4>
+      <p>Priority score assigned to every opportunity based on intent, stage, and engagement signals.</p>
+      <div class="flow-tag">FulCRM · SuperConnect</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <h4>02 &nbsp;·&nbsp; AI Bot calls first</h4>
+      <p>Bot fires on highest-priority leads, qualifies them, and routes warm prospects to counsellors.</p>
+      <div class="flow-tag">HV AI Bot</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <h4>03 &nbsp;·&nbsp; InsightARC analyses</h4>
+      <p>Every call — bot or human — is scored in real time. Insights flow to reps, managers, and back into the bot.</p>
+      <div class="flow-tag">InsightARC 2.0</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <h4>04 &nbsp;·&nbsp; Counsellor acts with context</h4>
+      <p>SuperConnect surfaces the enriched lead profile, AI recommendations, and coaching nudges before the next call.</p>
+      <div class="flow-tag">SuperConnect</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S10: CTA ══════ -->
+<div class="slide slide-navy" id="s10">
+  <div class="eyebrow">Let's Talk</div>
+  <h2>Ready to see it<br><em>in action?</em></h2>
+  <p class="sub">We'll walk through a live demo of whichever tools are most relevant to your team — no pitch decks, just the real product.</p>
+  <div class="contact-row">
+    <div class="contact-box">
+      <div class="c-label">Email</div>
+      <div class="c-val"><a href="mailto:salestech@herovired.com">salestech@herovired.com</a></div>
+    </div>
+    <div class="contact-box">
+      <div class="c-label">LinkedIn</div>
+      <div class="c-val"><a href="https://linkedin.com/company/hero-vired" target="_blank">linkedin.com/company/hero-vired</a></div>
+    </div>
+    <div class="contact-box">
+      <div class="c-label">Website</div>
+      <div class="c-val"><a href="https://herovired.com" target="_blank">herovired.com</a></div>
+    </div>
+  </div>
+  <div class="foot">Hero Vired SalesOS · Confidential · 2025</div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- NAV -->
+<div id="dots"></div>
+<div id="arrows">
+  <button class="arr" id="prevBtn" onclick="go(-1)" disabled>←</button>
+  <button class="arr" id="nextBtn" onclick="go(1)">→</button>
+</div>
+<div id="counter">1 / 10</div>
+
+<!-- ══════ DEMO CALL MODAL ══════ -->
+<div id="call-modal">
+  <div class="modal-box">
+    <h3>Trigger a Live Demo Call</h3>
+    <p class="modal-sub">The AI Bot will call this number within seconds.</p>
+    <div class="modal-field">
+      <label>First Name</label>
+      <input type="text" id="modal-name" placeholder="e.g. Rahul" autocomplete="off">
+    </div>
+    <div class="modal-field">
+      <label>Phone Number</label>
+      <input type="tel" id="modal-phone" placeholder="e.g. 9305428038" autocomplete="off">
+    </div>
+    <div id="modal-status" class="modal-status"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeCallModal()">Cancel</button>
+      <button class="modal-submit" id="modal-submit-btn" onclick="submitDemoCall()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.16 6.16l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Call Now
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let cur = 0, busy = false;
+
+// build dots
+const dotsEl = document.getElementById('dots');
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(idx) {
+  if (idx === cur || busy) return;
+  busy = true;
+  const dir = idx > cur ? 1 : -1;
+  const prev = slides[cur];
+  const next = slides[idx];
+
+  prev.style.transition = 'opacity .35s ease, transform .35s ease';
+  prev.style.opacity = '0';
+  prev.style.transform = dir > 0 ? 'translateY(-36px)' : 'translateY(36px)';
+
+  next.style.transition = 'none';
+  next.style.opacity = '0';
+  next.style.transform = dir > 0 ? 'translateY(36px)' : 'translateY(-36px)';
+  next.classList.add('active');
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    next.style.transition = 'opacity .42s cubic-bezier(.4,0,.2,1), transform .42s cubic-bezier(.4,0,.2,1)';
+    next.style.opacity = '1';
+    next.style.transform = 'translateY(0)';
+
+    setTimeout(() => {
+      prev.classList.remove('active');
+      prev.style.cssText = '';
+      cur = idx;
+      ui();
+      busy = false;
+    }, 430);
+  }));
+}
+
+function go(d) { goTo(Math.max(0, Math.min(total - 1, cur + d))); }
+
+function ui() {
+  const dots = dotsEl.querySelectorAll('.dot');
+  dots.forEach((d, i) => d.classList.toggle('active', i === cur));
+
+  const dark = slides[cur].classList.contains('slide-navy');
+  dotsEl.className = dark ? 'dark' : 'light';
+
+  document.getElementById('prevBtn').disabled = cur === 0;
+  document.getElementById('nextBtn').disabled = cur === total - 1;
+  document.getElementById('counter').textContent = (cur + 1) + ' / ' + total;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+});
+
+let tx = 0, ty = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; });
+document.addEventListener('touchend', e => {
+  const dx = tx - e.changedTouches[0].clientX;
+  const dy = ty - e.changedTouches[0].clientY;
+  if (Math.abs(dy) > Math.abs(dx)) { if (dy > 40) go(1); if (dy < -40) go(-1); }
+  else { if (dx > 40) go(1); if (dx < -40) go(-1); }
+});
+
+ui();
+
+/* ── DEMO CALL MODAL ── */
+function openCallModal() {
+  document.getElementById('call-modal').classList.add('open');
+  document.getElementById('modal-name').value = '';
+  document.getElementById('modal-phone').value = '';
+  document.getElementById('modal-status').className = 'modal-status';
+  document.getElementById('modal-status').textContent = '';
+  document.getElementById('modal-submit-btn').disabled = false;
+  setTimeout(() => document.getElementById('modal-name').focus(), 50);
+}
+
+function closeCallModal() {
+  document.getElementById('call-modal').classList.remove('open');
+}
+
+// Close on backdrop click
+document.getElementById('call-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeCallModal();
+});
+
+// Close on Escape key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeCallModal();
+});
+
+async function submitDemoCall() {
+  const name  = document.getElementById('modal-name').value.trim();
+  const phone = document.getElementById('modal-phone').value.trim();
+  const status = document.getElementById('modal-status');
+  const btn    = document.getElementById('modal-submit-btn');
+
+  if (!name)  { showStatus('error', 'Please enter a first name.'); return; }
+  if (!phone) { showStatus('error', 'Please enter a phone number.'); return; }
+
+  const prospectId = String(Math.floor(100000 + Math.random() * 900000));
+
+  btn.disabled = true;
+  showStatus('loading', 'Connecting to the AI Bot...');
+
+  try {
+    const res = await fetch('https://cognitive-sales-edge-niva-bupa-demo-2.herovired.com/webhooks/lsq/lead', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': 'al6d2506acf4d7b9606cdbd93favd9634985adeb4e49e9750dbe79'
+      },
+      body: JSON.stringify({
+        Current: {
+          ProspectID: prospectId,
+          FirstName: name,
+          LastName: '',
+          Phone: phone,
+          EmailAddress: 'demo@herovired.com',
+          mx_Program_Details: 'Executive MBA',
+          Source: 'SalesOS Demo',
+          Summary: 'Live demo prospect triggered via SalesOS presentation.'
+        }
+      })
+    });
+
+    if (res.ok) {
+      showStatus('success', `Call triggered! The AI Bot will call ${phone} shortly.`);
+    } else {
+      showStatus('error', `Request failed (${res.status}). Please try again.`);
+      btn.disabled = false;
+    }
+  } catch (err) {
+    showStatus('error', 'Network error. Check your connection and try again.');
+    btn.disabled = false;
+  }
+}
+
+function showStatus(type, msg) {
+  const el = document.getElementById('modal-status');
+  el.className = 'modal-status ' + type;
+  el.textContent = msg;
+}
+</script>
+</body>
+</html>
