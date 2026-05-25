@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 100%; height: 100%; overflow: hidden; background: #0f172a; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #f1f5f9; }
 body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; }
 
 #deck { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
@@ -25,8 +25,8 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: ant
 .slide.active { opacity: 1; transform: translateY(0); pointer-events: all; }
 
 .slide-white { background: #ffffff; }
-.slide-light { background: #f8fafc; }
-.slide-navy  { background: #0f172a; }
+.slide-light { background: #ffffff; }
+.slide-navy  { background: #ffffff; }
 
 /* ── DOTS ── */
 #dots {
@@ -39,31 +39,28 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: ant
   transition: background .2s, transform .2s;
 }
 .dot.active { transform: scale(1.5); }
-#dots.light .dot { background: rgba(148,163,184,.4); }
-#dots.light .dot.active { background: #1e40af; }
-#dots.dark  .dot { background: rgba(255,255,255,.2); }
-#dots.dark  .dot.active { background: white; }
+#dots .dot { background: rgba(148,163,184,.4); }
+#dots .dot.active { background: #1e40af; }
 
 /* ── ARROWS + COUNTER ── */
 #arrows { position: fixed; bottom: 26px; right: 36px; display: flex; gap: 8px; z-index: 100; }
 .arr {
   width: 38px; height: 38px; border-radius: 50%;
-  border: 1.5px solid rgba(148,163,184,.25);
-  background: rgba(255,255,255,.06); backdrop-filter: blur(8px);
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
-  color: #94a3b8; font-size: 15px; transition: all .15s;
+  color: #64748b; font-size: 15px; transition: all .15s;
 }
-.arr:hover { background: rgba(255,255,255,.14); color: white; border-color: rgba(255,255,255,.35); }
-.arr:disabled { opacity: .2; cursor: default; }
-#counter { position: fixed; bottom: 34px; left: 36px; font-size: 11px; font-weight: 600; letter-spacing: 1px; color: rgba(148,163,184,.45); z-index: 100; }
+.arr:hover { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+.arr:disabled { opacity: .3; cursor: default; }
+#counter { position: fixed; bottom: 34px; left: 36px; font-size: 11px; font-weight: 600; letter-spacing: 1px; color: #94a3b8; z-index: 100; }
 
 /* ═══════════ SHARED CONTENT STYLES ═══════════ */
 .eyebrow {
   font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.5px;
   margin-bottom: 12px;
 }
-.slide-white .eyebrow, .slide-light .eyebrow { color: #1e40af; }
-.slide-navy .eyebrow { color: #60a5fa; }
+.slide-white .eyebrow, .slide-light .eyebrow, .slide-navy .eyebrow { color: #1e40af; }
 
 h1, h2 { letter-spacing: -1.5px; line-height: 1.1; }
 
@@ -71,8 +68,7 @@ h1, h2 { letter-spacing: -1.5px; line-height: 1.1; }
   font-size: 17px; font-weight: 400; line-height: 1.65;
   max-width: 600px; text-align: center; margin-top: 14px;
 }
-.slide-white .sub, .slide-light .sub { color: #64748b; }
-.slide-navy .sub { color: #94a3b8; }
+.slide-white .sub, .slide-light .sub, .slide-navy .sub { color: #64748b; }
 
 /* ═══════════ SLIDE 1 — COVER ═══════════ */
 #s1 { text-align: center; }
@@ -112,20 +108,20 @@ h1, h2 { letter-spacing: -1.5px; line-height: 1.1; }
 
 /* ═══════════ SLIDE 3 — ECOSYSTEM ═══════════ */
 #s3 { text-align: center; }
-#s3 h2 { font-size: 42px; font-weight: 800; color: white; max-width: 680px; }
-#s3 h2 em { color: #60a5fa; font-style: normal; }
+#s3 h2 { font-size: 42px; font-weight: 800; color: #0f172a; max-width: 680px; }
+#s3 h2 em { color: #1e40af; font-style: normal; }
 .eco-grid {
   display: grid; grid-template-columns: repeat(4,1fr);
   gap: 16px; margin-top: 44px; max-width: 1040px; width: 100%;
 }
 .eco-card {
-  border: 1px solid #1e293b; border-radius: 12px;
-  padding: 24px 18px; text-align: left; background: #0d1624;
-  transition: border-color .2s;
+  border: 1px solid #e2e8f0; border-radius: 12px;
+  padding: 24px 18px; text-align: left; background: #f8fafc;
+  transition: border-color .2s, box-shadow .2s;
 }
-.eco-card:hover { border-color: #334155; }
-.eco-num { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #60a5fa; margin-bottom: 10px; }
-.eco-card h3 { font-size: 15px; font-weight: 700; color: white; margin-bottom: 8px; line-height: 1.3; }
+.eco-card:hover { border-color: #bfdbfe; box-shadow: 0 4px 12px rgba(30,64,175,.06); }
+.eco-num { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #1e40af; margin-bottom: 10px; }
+.eco-card h3 { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 8px; line-height: 1.3; }
 .eco-card p { font-size: 12px; color: #64748b; line-height: 1.55; }
 .eco-arrow {
   display: flex; align-items: center; justify-content: center;
@@ -156,8 +152,8 @@ h1, h2 { letter-spacing: -1.5px; line-height: 1.1; }
 }
 .tool-launch:hover { background: #1d4ed8; }
 .tool-launch svg { flex-shrink: 0; }
-.tool-slide.on-navy .tool-launch { background: #2563eb; }
-.tool-slide.on-navy .tool-launch:hover { background: #3b82f6; }
+.tool-slide.on-navy .tool-launch { background: #1e40af; }
+.tool-slide.on-navy .tool-launch:hover { background: #1d4ed8; }
 
 /* ── TRIGGER CALL BUTTON ── */
 .trigger-call-btn {
@@ -245,12 +241,12 @@ h1, h2 { letter-spacing: -1.5px; line-height: 1.1; }
 .feat-body span { font-size: 12px; color: #64748b; line-height: 1.5; }
 
 /* navy variant for tool slides */
-.tool-slide.on-navy .tool-left h2 { color: white; }
-.tool-slide.on-navy .tool-left .tl-desc { color: #94a3b8; }
-.tool-slide.on-navy .stat-val { color: #60a5fa; }
-.tool-slide.on-navy .feat { background: #0d1624; border-color: #1e293b; }
-.tool-slide.on-navy .feat-icon { background: rgba(96,165,250,.08); border-color: #1e293b; color: #60a5fa; }
-.tool-slide.on-navy .feat-body strong { color: white; }
+.tool-slide.on-navy .tool-left h2 { color: #0f172a; }
+.tool-slide.on-navy .tool-left .tl-desc { color: #64748b; }
+.tool-slide.on-navy .stat-val { color: #1e40af; }
+.tool-slide.on-navy .feat { background: #f8fafc; border-color: #e2e8f0; }
+.tool-slide.on-navy .feat-icon { background: #f1f5f9; border-color: #e2e8f0; color: #1e40af; }
+.tool-slide.on-navy .feat-body strong { color: #0f172a; }
 .tool-slide.on-navy .feat-body span { color: #64748b; }
 
 /* flow icon hidden — replaced by step number in h4 */
@@ -258,24 +254,25 @@ h1, h2 { letter-spacing: -1.5px; line-height: 1.1; }
 
 /* ═══════════ SLIDE 8 — IMPACT ═══════════ */
 #s8 { text-align: center; }
-#s8 h2 { font-size: 40px; font-weight: 800; color: white; margin-bottom: 48px; }
-#s8 h2 em { color: #60a5fa; font-style: normal; }
+#s8 h2 { font-size: 40px; font-weight: 800; color: #0f172a; margin-bottom: 48px; }
+#s8 h2 em { color: #1e40af; font-style: normal; }
 .imp-grid {
   display: grid; grid-template-columns: repeat(4,1fr);
-  gap: 2px; background: #1e293b; border-radius: 14px; overflow: hidden;
+  gap: 1px; background: #e2e8f0; border-radius: 14px; overflow: hidden;
   width: 100%; max-width: 960px; margin-bottom: 40px;
+  border: 1px solid #e2e8f0;
 }
-.imp-box { background: #0f172a; padding: 36px 16px; }
-.imp-val { font-size: 50px; font-weight: 800; color: white; letter-spacing: -2px; line-height: 1; }
-.imp-val em { color: #60a5fa; font-style: normal; }
+.imp-box { background: #ffffff; padding: 36px 16px; }
+.imp-val { font-size: 50px; font-weight: 800; color: #0f172a; letter-spacing: -2px; line-height: 1; }
+.imp-val em { color: #1e40af; font-style: normal; }
 .imp-lbl { font-size: 12px; color: #64748b; margin-top: 9px; line-height: 1.45; font-weight: 500; }
-.imp-src { font-size: 10px; color: #334155; margin-top: 4px; }
-.scale-row { display: flex; gap: 0; border-top: 1px solid #1e293b; max-width: 960px; width: 100%; }
-.sc { flex: 1; padding: 20px 14px; border-right: 1px solid #1e293b; text-align: center; }
+.imp-src { font-size: 10px; color: #94a3b8; margin-top: 4px; }
+.scale-row { display: flex; gap: 0; border-top: 1px solid #e2e8f0; max-width: 960px; width: 100%; }
+.sc { flex: 1; padding: 20px 14px; border-right: 1px solid #e2e8f0; text-align: center; }
 .sc:last-child { border-right: none; }
-.sc-n { font-size: 24px; font-weight: 700; color: #e2e8f0; letter-spacing: -0.5px; }
-.sc-n em { color: #60a5fa; font-style: normal; }
-.sc-l { font-size: 11px; color: #475569; margin-top: 4px; font-weight: 500; }
+.sc-n { font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -0.5px; }
+.sc-n em { color: #1e40af; font-style: normal; }
+.sc-l { font-size: 11px; color: #94a3b8; margin-top: 4px; font-weight: 500; }
 
 /* ═══════════ SLIDE 9 — HOW IT CONNECTS ═══════════ */
 #s9 { text-align: center; }
@@ -298,18 +295,18 @@ h1, h2 { letter-spacing: -1.5px; line-height: 1.1; }
 
 /* ═══════════ SLIDE 10 — CTA ═══════════ */
 #s10 { text-align: center; }
-#s10 h2 { font-size: 58px; font-weight: 800; color: white; letter-spacing: -2px; line-height: 1.1; margin-bottom: 18px; }
-#s10 h2 em { color: #60a5fa; font-style: normal; }
+#s10 h2 { font-size: 58px; font-weight: 800; color: #0f172a; letter-spacing: -2px; line-height: 1.1; margin-bottom: 18px; }
+#s10 h2 em { color: #1e40af; font-style: normal; }
 #s10 .sub { margin-bottom: 44px; }
 .contact-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
 .contact-box {
-  background: #1e293b; border: 1px solid #334155;
+  background: #f8fafc; border: 1px solid #e2e8f0;
   border-radius: 12px; padding: 20px 28px; min-width: 210px; text-align: left;
 }
-.c-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #64748b; margin-bottom: 7px; }
-.c-val { font-size: 14px; font-weight: 600; color: white; }
-.c-val a { color: #60a5fa; text-decoration: none; }
-#s10 .foot { font-size: 12px; color: #334155; margin-top: 36px; }
+.c-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #94a3b8; margin-bottom: 7px; }
+.c-val { font-size: 14px; font-weight: 600; color: #0f172a; }
+.c-val a { color: #1e40af; text-decoration: none; }
+#s10 .foot { font-size: 12px; color: #94a3b8; margin-top: 36px; }
 </style>
 </head>
 <body>
@@ -524,7 +521,7 @@ h1, h2 { letter-spacing: -1.5px; line-height: 1.1; }
     <div class="tool-left">
       <div class="eyebrow">Tool 03</div>
       <h2>InsightARC 2.0</h2>
-      <div class="divider" style="background:#60a5fa;"></div>
+      <div class="divider"></div>
       <p class="tl-desc">Real-time call intelligence engine — processes 100% of conversations and delivers tailored insights to every tier of the sales organisation within minutes of call completion.</p>
       <div class="stat-row">
         <div class="stat-box">
@@ -811,8 +808,7 @@ function ui() {
   const dots = dotsEl.querySelectorAll('.dot');
   dots.forEach((d, i) => d.classList.toggle('active', i === cur));
 
-  const dark = slides[cur].classList.contains('slide-navy');
-  dotsEl.className = dark ? 'dark' : 'light';
+  dotsEl.className = '';
 
   document.getElementById('prevBtn').disabled = cur === 0;
   document.getElementById('nextBtn').disabled = cur === total - 1;
